@@ -173,6 +173,7 @@ describe('resource stores', () => {
         agentic: true,
         return_metadata: true,
         distinct: { field: 'file_id', per_value: 1 },
+        candidates_per_store: 3,
       },
       state: { vendor: 'Acme Inc' },
       questions: { foo: { type: 'noul', instructions: 'x' } },
@@ -255,6 +256,7 @@ describe('resource stores', () => {
         agentic: true,
         return_metadata: true,
         distinct: { field: 'file_id', per_value: 1 },
+        candidates_per_store: 3,
       },
     });
   });
@@ -297,6 +299,7 @@ describe('resource stores', () => {
         agentic: true,
         return_metadata: true,
         distinct: { field: 'file_id', per_value: 1 },
+        candidates_per_store: 3,
       },
       facets: ['author', 'year', 'author.name'],
       max_fields: 1,
@@ -343,6 +346,7 @@ describe('resource stores', () => {
         agentic: true,
         return_metadata: true,
         distinct: { field: 'file_id', per_value: 1 },
+        candidates_per_store: 3,
       },
       stream: true,
       instructions: 'x',
@@ -392,6 +396,7 @@ describe('resource stores', () => {
         agentic: true,
         return_metadata: true,
         distinct: { field: 'file_id', per_value: 1 },
+        candidates_per_store: 3,
       },
       stream: true,
     });

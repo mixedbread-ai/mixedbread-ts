@@ -848,6 +848,17 @@ export interface StoreChunkSearchOptions {
    * Keep at most `per_value` results per value of a field.
    */
   distinct?: SearchDistinct | null;
+
+  /**
+   * Number of chunks each store contributes to the results. By default the search
+   * keeps the best `top_k` chunks across all stores, which one large store can fill
+   * on its own. When set, each store is searched on its own and its best
+   * `candidates_per_store` chunks are pooled. The search returns the best `top_k` of
+   * the pool, ordered by the reranker when `rerank` is set and by score otherwise,
+   * and fewer than `top_k` when the pool is smaller. Not supported with agentic
+   * search or the web store.
+   */
+  candidates_per_store?: number | null;
 }
 
 export namespace StoreChunkSearchOptions {
