@@ -1230,15 +1230,6 @@ export interface StoreConfig {
    * Include additional context when embedding chunks.
    */
   contextualization?: StoreConfig.Contextualization;
-
-  /**
-   * Whether to store a file for each chunk with media content, such as a PDF page
-   * image or an audio clip. When false, a chunk's content is generated from its
-   * source file when it is requested: the store uses far less storage, and fetching
-   * a chunk's content takes longer the first time. Applies to files ingested from
-   * then on; chunk content already stored stays available.
-   */
-  keep_chunk_files?: boolean;
 }
 
 export namespace StoreConfig {
@@ -1734,29 +1725,6 @@ export interface StoreUpdateParams {
    * New tags for the store, replacing the current ones. Send an empty list to clear.
    */
   tags?: Array<string> | null;
-
-  /**
-   * The store config fields an update may change: those that only decide what is
-   * stored from now on.
-   */
-  config?: StoreUpdateParams.Config | null;
-}
-
-export namespace StoreUpdateParams {
-  /**
-   * The store config fields an update may change: those that only decide what is
-   * stored from now on.
-   */
-  export interface Config {
-    /**
-     * Whether to store a file for each chunk with media content, such as a PDF page
-     * image or an audio clip. When false, a chunk's content is generated from its
-     * source file when it is requested: the store uses far less storage, and fetching
-     * a chunk's content takes longer the first time. Applies to files ingested from
-     * then on; chunk content already stored stays available.
-     */
-    keep_chunk_files?: boolean | null;
-  }
 }
 
 export interface StoreListParams extends CursorParams {
