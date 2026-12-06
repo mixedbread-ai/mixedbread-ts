@@ -24,24 +24,14 @@ export type {
 
 export class FilesBase extends APIResource {
   /**
-   * Upload a file to a store.
-   *
-   * Args: store_identifier: The ID or name of the store. file_add_params: The file
-   * to add to the store.
-   *
-   * Returns: VectorStoreFile: The uploaded file details.
+   * Upload file to store
    */
   create(storeIdentifier: string, body: FileCreateParams, options?: RequestOptions): APIPromise<StoreFile> {
     return this._client.post(path`/v1/stores/${storeIdentifier}/files`, { body, ...options });
   }
 
   /**
-   * Get a file from a store.
-   *
-   * Args: store_identifier: The ID or name of the store. file_id: The ID or name of
-   * the file. options: Get file options.
-   *
-   * Returns: VectorStoreFile: The file details.
+   * Get store file
    */
   retrieve(
     fileIdentifier: string,
@@ -56,12 +46,7 @@ export class FilesBase extends APIResource {
   }
 
   /**
-   * Update metadata on a file within a store.
-   *
-   * Args: store_identifier: The ID or name of the store. file_identifier: The ID or
-   * name of the file to update. update_params: Metadata update payload.
-   *
-   * Returns: StoreFile: The updated file details.
+   * Update store file metadata
    */
   update(fileIdentifier: string, params: FileUpdateParams, options?: RequestOptions): APIPromise<StoreFile> {
     const { store_identifier, ...body } = params;
@@ -72,12 +57,7 @@ export class FilesBase extends APIResource {
   }
 
   /**
-   * List files indexed in a vector store with pagination and metadata filter.
-   *
-   * Args: vector_store_identifier: The ID or name of the vector store pagination:
-   * Pagination parameters and metadata filter
-   *
-   * Returns: VectorStoreFileListResponse: Paginated list of vector store files
+   * List store files with metadata filter
    */
   list(
     storeIdentifier: string,
@@ -88,12 +68,7 @@ export class FilesBase extends APIResource {
   }
 
   /**
-   * Delete a file from a store.
-   *
-   * Args: store_identifier: The ID or name of the store. file_id: The ID or name of
-   * the file to delete.
-   *
-   * Returns: VectorStoreFileDeleted: The deleted file details.
+   * Delete store file
    */
   delete(
     fileIdentifier: string,
@@ -145,7 +120,7 @@ export interface StoreFile {
   /**
    * Processing status of the file
    */
-  status?: StoreFileStatus;
+  status: StoreFileStatus;
 
   /**
    * Last error message if processing failed
@@ -185,10 +160,10 @@ export interface StoreFile {
   /**
    * Type of the object
    */
-  object?: 'store.file';
+  object: 'store.file';
 
   /**
-   * chunks
+   * Array of text input chunks
    */
   chunks?: Array<StoreFile.Chunk> | null;
 
@@ -315,7 +290,7 @@ export interface ImageURLInputChunk {
   summary?: string | null;
 
   /**
-   * Model for image URL validation.
+   * Image URL
    */
   image_url?: StoresAPI.ImageURLOutput | null;
 }
@@ -376,7 +351,7 @@ export interface AudioURLInputChunk {
   summary?: string | null;
 
   /**
-   * Model for audio URL validation.
+   * Audio URL
    */
   audio_url?: StoresAPI.AudioURL | null;
 
@@ -442,7 +417,7 @@ export interface VideoURLInputChunk {
   summary?: string | null;
 
   /**
-   * Model for video URL validation.
+   * Video URL
    */
   video_url?: StoresAPI.VideoURL | null;
 }
@@ -461,16 +436,19 @@ export namespace VideoURLInputChunk {
     | null;
 }
 
+/**
+ * A page of store files.
+ */
 export interface FileListResponse {
   /**
-   * Response model for cursor-based pagination.
+   * The pagination part of a list response.
    */
   pagination: FileListResponse.Pagination;
 
   /**
    * The object type of the response
    */
-  object?: 'list';
+  object: 'list';
 
   /**
    * The list of store files
@@ -480,7 +458,7 @@ export interface FileListResponse {
 
 export namespace FileListResponse {
   /**
-   * Response model for cursor-based pagination.
+   * The pagination part of a list response.
    */
   export interface Pagination {
     /**
@@ -522,12 +500,12 @@ export interface FileDeleteResponse {
   /**
    * Whether the deletion was successful
    */
-  deleted?: boolean;
+  deleted: boolean;
 
   /**
    * Type of the deleted object
    */
-  object?: 'store.file';
+  object: 'store.file';
 }
 
 export interface FileCreateParams {
@@ -557,7 +535,9 @@ export interface FileCreateParams {
   file_id: string;
 
   /**
-   * Configuration for a file.
+   * Strategy for adding the file. This field is deprecated. Please use the top-level
+   * 'config' field instead. If this is provided, it will override the top-level
+   * 'config' field.
    */
   experimental?: StoreFileConfig | null;
 }
@@ -616,7 +596,7 @@ export interface FileListParams {
   sort_by?: 'created_at' | 'filename' | 'usage_bytes' | 'usage_tokens';
 
   /**
-   * Direction of the sort
+   * Order direction
    */
   sort_order?: 'asc' | 'desc';
 

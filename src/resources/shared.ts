@@ -7,14 +7,14 @@ export interface Usage {
   prompt_tokens: number;
 
   /**
-   * The total number of tokens used
-   */
-  total_tokens: number;
-
-  /**
    * The number of tokens used for the completion
    */
   completion_tokens?: number | null;
+
+  /**
+   * The total number of tokens used
+   */
+  total_tokens: number;
 }
 
 /**

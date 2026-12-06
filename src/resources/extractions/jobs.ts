@@ -76,7 +76,7 @@ export interface ExtractionJob {
   status: FilesAPI.StoreFileStatus;
 
   /**
-   * The result of an extraction job.
+   * The extraction results if completed
    */
   result: ContentAPI.ExtractionResult | null;
 

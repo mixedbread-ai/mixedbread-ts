@@ -56,10 +56,10 @@ describe('resource jobs', () => {
     await expect(
       client.parsing.jobs.list(
         {
-          limit: 10,
-          after: 'eyJjcmVhdGVkX2F0IjoiMjAyNC0xMi0zMVQyMzo1OTo1OS4wMDBaIiwiaWQiOiJhYmMxMjMifQ==',
-          before: 'eyJjcmVhdGVkX2F0IjoiMjAyNC0xMi0zMVQyMzo1OTo1OS4wMDBaIiwiaWQiOiJhYmMxMjMifQ==',
-          include_total: false,
+          limit: 1,
+          after: 'after',
+          before: 'before',
+          include_total: true,
           statuses: ['pending'],
           q: 'x',
         },

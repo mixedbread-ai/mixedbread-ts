@@ -15,14 +15,7 @@ export type { FileBatchUploadItem, FileBatchUploadHelperParams, FileBatchHelpers
 
 export class FileBatchesBase extends APIResource {
   /**
-   * Add already uploaded files to a store in one call, for backfills.
-   *
-   * Each item takes one token from a rate limit of its own, at the same limits as
-   * file uploads. A batch never replaces a file: one already in the store (same file
-   * ID or external ID), in any status, comes back with
-   * `store_file_already_exists_error`. To retry a failed file, delete it first; to
-   * update a file, use the single-file endpoint. Each item is checked on its own:
-   * one rejected item is reported in `data` without failing the others.
+   * Add files to store in a batch
    */
   create(
     storeIdentifier: string,
@@ -36,7 +29,7 @@ export class FileBatchesBase extends APIResource {
 export class FileBatches extends withFileBatchHelpers(FileBatchesBase) {}
 
 /**
- * Outcome of adding a batch of files to a store.
+ * The outcome of a file batch.
  */
 export interface StoreFileBatch {
   /**
@@ -47,7 +40,7 @@ export interface StoreFileBatch {
   /**
    * Type of the object
    */
-  object?: 'store.file_batch';
+  object: 'store.file_batch';
 }
 
 export namespace StoreFileBatch {
@@ -66,24 +59,18 @@ export namespace StoreFileBatch {
     external_id?: string | null;
 
     /**
-     * The lifecycle of a unit of background work.
-     *
-     * One vocabulary for every job family. The database keeps a separate enum type per
-     * table (``parsing_job_status``, ``store_file_status``, ...) but they all carry
-     * these values, so the aliases below are this enum rather than copies of
-     * it. :class:`SyncStatus` is this set plus ``IDLE`` for connectors, which have a
-     * resting state between runs.
+     * Status of the created store file
      */
     status?: FilesAPI.StoreFileStatus | null;
 
     /**
-     * Why an item was not added, with the error code the single-file endpoint returns.
+     * Why the item was not added
      */
     error?: StoreFileBatch.DataError | null;
   }
 
   /**
-   * Why an item was not added, with the error code the single-file endpoint returns.
+   * Why the item was not added
    */
   export interface DataError {
     /**

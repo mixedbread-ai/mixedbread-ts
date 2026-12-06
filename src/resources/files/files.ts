@@ -179,6 +179,9 @@ export interface PaginationWithTotal {
   total?: number;
 }
 
+/**
+ * A deleted file (or an aborted upload).
+ */
 export interface FileDeleteResponse {
   /**
    * The ID of the deleted file
@@ -193,7 +196,7 @@ export interface FileDeleteResponse {
   /**
    * The type of the deleted object
    */
-  object?: 'file';
+  object: 'file';
 }
 
 export interface FileCreateParams {

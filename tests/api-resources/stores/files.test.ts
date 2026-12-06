@@ -26,7 +26,7 @@ describe('resource files', () => {
       metadata: {},
       config: { parsing_strategy: 'fast' },
       external_id: 'external_id',
-      overwrite: false,
+      overwrite: true,
       file_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
       experimental: { parsing_strategy: 'fast' },
     });
@@ -89,27 +89,14 @@ describe('resource files', () => {
       client.stores.files.list(
         'store_identifier',
         {
-          limit: 10,
-          after: 'eyJjcmVhdGVkX2F0IjoiMjAyNC0xMi0zMVQyMzo1OTo1OS4wMDBaIiwiaWQiOiJhYmMxMjMifQ==',
-          before: 'eyJjcmVhdGVkX2F0IjoiMjAyNC0xMi0zMVQyMzo1OTo1OS4wMDBaIiwiaWQiOiJhYmMxMjMifQ==',
-          include_total: false,
+          limit: 1,
+          after: 'after',
+          before: 'before',
+          include_total: true,
           sort_by: 'created_at',
-          sort_order: 'desc',
+          sort_order: 'asc',
           statuses: ['pending'],
-          metadata_filter: {
-            all: [
-              { key: 'price', operator: 'gt', value: '100' },
-              { key: 'color', operator: 'eq', value: 'red' },
-            ],
-            any: [
-              { key: 'price', operator: 'gt', value: '100' },
-              { key: 'color', operator: 'eq', value: 'red' },
-            ],
-            none: [
-              { key: 'price', operator: 'gt', value: '100' },
-              { key: 'color', operator: 'eq', value: 'red' },
-            ],
-          },
+          metadata_filter: { all: [{}], any: [{}], none: [{}] },
           q: 'x',
         },
         { path: '/_stainless_unknown_path' },

@@ -7,25 +7,8 @@ import { RequestOptions } from '../internal/request-options';
 
 export class Chat extends APIResource {
   /**
-   * Create a chat completion, optionally grounded in the caller's stores.
-   *
    * Supports the OpenAI Chat Completions API subset: a message list, function tools,
-   * streaming via server-sent events, and persistence via `store`. A request without
-   * hosted tools is one generation over exactly what was sent: no instructions,
-   * tools, or turns are added. The `previous_completion_id` groups stored turns into
-   * a conversation and restores the full model context; callers normally send only
-   * the new suffix. (`previous_messages` and `terminal_tool_name` are deprecated:
-   * resend the full edited history in `messages` instead.) Retrieval is opt-in:
-   * declare the hosted store tools (`store_search`, `store_grep`,
-   * `store_list_chunks`, `store_metadata_facets`, `list_stores`) in `tools` to let
-   * the model search, grep, filter, and read the caller's stores server-side, scoped
-   * by each declaration. Those executions are reported in the `hosted_tool_calls`
-   * extension field (and as extra streaming chunks), with chunk results included
-   * only for the requested `include` keys. A model call to a caller-declared
-   * function tool ends the completion with `tool_calls` on the choice message
-   * (finish_reason `tool_calls`); execute the functions and continue the
-   * conversation by appending the assistant message and the matching `tool` messages
-   * to the next request.
+   * streaming via server-sent events, and persistence via `store`.
    */
   createCompletion(
     body: ChatCreateCompletionParams,
@@ -54,36 +37,24 @@ export interface ChatCreateCompletionResponse {
   metadata?: { [key: string]: string } | null;
 
   /**
-   * Short display title of the conversation this completion belongs to (Mixedbread
-   * extension)
+   * Short display title of the conversation this completion belongs to.
    */
   title?: string | null;
 
   /**
-   * Server-side hosted tool executions of this completion (Mixedbread extension);
-   * chunk results ride along only for requested include keys, e.g.
-   * search_corpus_call.results
+   * Server-side hosted tool executions of this completion.
    */
   hosted_tool_calls?: Array<ChatCreateCompletionResponse.HostedToolCall>;
 
   /**
-   * Context edits applied while serving one request (Mixedbread extension).
-   *
-   * Only ever emitted non-empty: a request whose context was never edited carries no
-   * `context_management` object at all.
+   * Context edits applied while serving this request; null when never edited.
    */
   context_management?: ChatCreateCompletionResponse.ContextManagement | null;
 
-  /**
-   * One short-lived ticket per client-executed tool call (Mixedbread extension).
-   * Send the matching ticket as the X-Mxbai-Tool-Ticket header on the store search
-   * or grep you run for that call, and it bills at the discounted agent rate. Each
-   * ticket redeems once.
-   */
   tool_tickets?: Array<ChatCreateCompletionResponse.ToolTicket>;
 
   /**
-   * Complete stored conversation transcript when requested through include
+   * Complete stored conversation transcript when requested through include.
    */
   transcript?: Array<ChatCreateCompletionResponse.Transcript> | null;
 }
@@ -186,41 +157,21 @@ export namespace ChatCreateCompletionResponse {
 
     total_tokens?: number;
 
-    /**
-     * Breakdown of the prompt tokens, as in the OpenAI usage object.
-     */
     prompt_tokens_details?: ChatCreateCompletionResponse.UsagePromptTokensDetails;
 
-    /**
-     * Breakdown of the completion tokens, as in the OpenAI usage object.
-     */
     completion_tokens_details?: ChatCreateCompletionResponse.UsageCompletionTokensDetails;
   }
 
-  /**
-   * Breakdown of the prompt tokens, as in the OpenAI usage object.
-   */
   export interface UsagePromptTokensDetails {
-    /**
-     * Prompt tokens served from the cache; part of prompt_tokens, not extra
-     */
     cached_tokens?: number;
   }
 
-  /**
-   * Breakdown of the completion tokens, as in the OpenAI usage object.
-   */
   export interface UsageCompletionTokensDetails {
-    /**
-     * Tokens of the hosted loop's narration; part of completion_tokens, not extra
-     */
     reasoning_tokens?: number;
   }
 
   /**
-   * Server-side hosted tool executions of this completion (Mixedbread extension);
-   * chunk results ride along only for requested include keys, e.g.
-   * search_corpus_call.results
+   * Server-side hosted tool executions of this completion.
    */
   export interface HostedToolCallSearchCorpusCallItem {
     type?: 'search_corpus_call';
@@ -288,9 +239,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Server-side hosted tool executions of this completion (Mixedbread extension);
-   * chunk results ride along only for requested include keys, e.g.
-   * search_corpus_call.results
+   * Server-side hosted tool executions of this completion.
    */
   export interface HostedToolCallGrepCallItem {
     type?: 'grep_call';
@@ -362,9 +311,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Server-side hosted tool executions of this completion (Mixedbread extension);
-   * chunk results ride along only for requested include keys, e.g.
-   * search_corpus_call.results
+   * Server-side hosted tool executions of this completion.
    */
   export interface HostedToolCallFilterChunksCallItem {
     type?: 'filter_chunks_call';
@@ -434,9 +381,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Server-side hosted tool executions of this completion (Mixedbread extension);
-   * chunk results ride along only for requested include keys, e.g.
-   * search_corpus_call.results
+   * Server-side hosted tool executions of this completion.
    */
   export interface HostedToolCallInspectMetadataCallItem {
     type?: 'inspect_metadata_call';
@@ -465,9 +410,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Server-side hosted tool executions of this completion (Mixedbread extension);
-   * chunk results ride along only for requested include keys, e.g.
-   * search_corpus_call.results
+   * Server-side hosted tool executions of this completion.
    */
   export interface HostedToolCallGetChunksCallItem {
     type?: 'get_chunks_call';
@@ -496,9 +439,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Server-side hosted tool executions of this completion (Mixedbread extension);
-   * chunk results ride along only for requested include keys, e.g.
-   * search_corpus_call.results
+   * Server-side hosted tool executions of this completion.
    */
   export interface HostedToolCallStoreSearchCallItem {
     type?: 'store_search_call';
@@ -566,9 +507,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Server-side hosted tool executions of this completion (Mixedbread extension);
-   * chunk results ride along only for requested include keys, e.g.
-   * search_corpus_call.results
+   * Server-side hosted tool executions of this completion.
    */
   export interface HostedToolCallStoreGrepCallItem {
     type?: 'store_grep_call';
@@ -640,9 +579,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Server-side hosted tool executions of this completion (Mixedbread extension);
-   * chunk results ride along only for requested include keys, e.g.
-   * search_corpus_call.results
+   * Server-side hosted tool executions of this completion.
    */
   export interface HostedToolCallStoreListChunksCallItem {
     type?: 'store_list_chunks_call';
@@ -712,9 +649,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Server-side hosted tool executions of this completion (Mixedbread extension);
-   * chunk results ride along only for requested include keys, e.g.
-   * search_corpus_call.results
+   * Server-side hosted tool executions of this completion.
    */
   export interface HostedToolCallMetadataFacetsCallItem {
     type?: 'store_metadata_facets_call';
@@ -743,9 +678,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Server-side hosted tool executions of this completion (Mixedbread extension);
-   * chunk results ride along only for requested include keys, e.g.
-   * search_corpus_call.results
+   * Server-side hosted tool executions of this completion.
    */
   export interface HostedToolCallListStoresCallItem {
     type?: 'list_stores_call';
@@ -804,10 +737,7 @@ export namespace ChatCreateCompletionResponse {
     | ChatCreateCompletionResponse.HostedToolCallListStoresCallItem;
 
   /**
-   * Context edits applied while serving one request (Mixedbread extension).
-   *
-   * Only ever emitted non-empty: a request whose context was never edited carries no
-   * `context_management` object at all.
+   * Context edits applied while serving this request; null when never edited.
    */
   export interface ContextManagement {
     applied_edits: Array<ChatCreateCompletionResponse.ContextManagementAppliedEdit>;
@@ -852,30 +782,18 @@ export namespace ChatCreateCompletionResponse {
     | ChatCreateCompletionResponse.ContextManagementAppliedEditAppliedTruncateToolResultEdit;
 
   /**
-   * One short-lived ticket per client-executed tool call (Mixedbread extension).
-   * Send the matching ticket as the X-Mxbai-Tool-Ticket header on the store search
-   * or grep you run for that call, and it bills at the discounted agent rate. Each
-   * ticket redeems once.
+   * Proof that one client-executed tool call belongs to this completion.
    */
   export interface ToolTicket {
-    /**
-     * ID of the tool call in `choices[].message.tool_calls` this covers
-     */
     tool_call_id: string;
 
-    /**
-     * Opaque token to send as the X-Mxbai-Tool-Ticket header
-     */
     ticket: string;
 
-    /**
-     * Unix timestamp after which the ticket no longer redeems
-     */
     expires_at: number;
   }
 
   /**
-   * Complete stored conversation transcript when requested through include
+   * Complete stored conversation transcript when requested through include.
    */
   export interface TranscriptSystemMessage {
     role: 'system';
@@ -883,6 +801,9 @@ export namespace ChatCreateCompletionResponse {
     content: string | Array<ChatCreateCompletionResponse.TranscriptSystemMessageContentUnionMember1>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface TranscriptSystemMessageContentUnionMember1 {
     type?: 'text';
 
@@ -890,7 +811,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Complete stored conversation transcript when requested through include
+   * Complete stored conversation transcript when requested through include.
    */
   export interface TranscriptDeveloperMessage {
     role: 'developer';
@@ -898,6 +819,9 @@ export namespace ChatCreateCompletionResponse {
     content: string | Array<ChatCreateCompletionResponse.TranscriptDeveloperMessageContentUnionMember1>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface TranscriptDeveloperMessageContentUnionMember1 {
     type?: 'text';
 
@@ -905,7 +829,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Complete stored conversation transcript when requested through include
+   * Complete stored conversation transcript when requested through include.
    */
   export interface TranscriptUserMessage {
     role: 'user';
@@ -913,6 +837,9 @@ export namespace ChatCreateCompletionResponse {
     content: string | Array<ChatCreateCompletionResponse.TranscriptUserMessageContentUnionMember1>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface TranscriptUserMessageContentUnionMember1 {
     type?: 'text';
 
@@ -920,7 +847,7 @@ export namespace ChatCreateCompletionResponse {
   }
 
   /**
-   * Complete stored conversation transcript when requested through include
+   * Complete stored conversation transcript when requested through include.
    */
   export interface TranscriptAssistantMessageOutput {
     role: 'assistant';
@@ -937,6 +864,9 @@ export namespace ChatCreateCompletionResponse {
     annotations?: Array<ChatCreateCompletionResponse.TranscriptAssistantMessageOutputAnnotation>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface TranscriptAssistantMessageOutputContentUnionMember1 {
     type?: 'text';
 
@@ -1004,7 +934,7 @@ export namespace ChatCreateCompletionResponse {
     | ChatCreateCompletionResponse.TranscriptAssistantMessageOutputAnnotationURLCitation;
 
   /**
-   * Complete stored conversation transcript when requested through include
+   * Complete stored conversation transcript when requested through include.
    */
   export interface TranscriptToolMessage {
     role: 'tool';
@@ -1014,6 +944,9 @@ export namespace ChatCreateCompletionResponse {
     tool_call_id: string;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface TranscriptToolMessageContentUnionMember1 {
     type?: 'text';
 
@@ -1103,7 +1036,10 @@ export interface ChatCreateCompletionParams {
   max_tool_calls?: number | null;
 
   /**
-   * Opt-in context editing for one completion (Mixedbread extension).
+   * Opt-in context editing (Mixedbread extension). Declaring the prune_context edit
+   * gives the model a tool to clear stale tool results as the conversation
+   * approaches the context window; accepted with any tool set, a no-op when nothing
+   * prunable accumulates
    */
   context_management?: ChatCreateCompletionParams.ContextManagement | null;
 
@@ -1132,6 +1068,9 @@ export namespace ChatCreateCompletionParams {
     content: string | Array<ChatCreateCompletionParams.MessageSystemMessageContentUnionMember1>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface MessageSystemMessageContentUnionMember1 {
     type?: 'text';
 
@@ -1147,6 +1086,9 @@ export namespace ChatCreateCompletionParams {
     content: string | Array<ChatCreateCompletionParams.MessageDeveloperMessageContentUnionMember1>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface MessageDeveloperMessageContentUnionMember1 {
     type?: 'text';
 
@@ -1162,6 +1104,9 @@ export namespace ChatCreateCompletionParams {
     content: string | Array<ChatCreateCompletionParams.MessageUserMessageContentUnionMember1>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface MessageUserMessageContentUnionMember1 {
     type?: 'text';
 
@@ -1186,6 +1131,9 @@ export namespace ChatCreateCompletionParams {
     annotations?: Array<ChatCreateCompletionParams.MessageAssistantMessageInputAnnotation>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface MessageAssistantMessageInputContentUnionMember1 {
     type?: 'text';
 
@@ -1263,6 +1211,9 @@ export namespace ChatCreateCompletionParams {
     tool_call_id: string;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface MessageToolMessageContentUnionMember1 {
     type?: 'text';
 
@@ -1782,6 +1733,9 @@ export namespace ChatCreateCompletionParams {
     content: string | Array<ChatCreateCompletionParams.PreviousMessageSystemMessageContentUnionMember1>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface PreviousMessageSystemMessageContentUnionMember1 {
     type?: 'text';
 
@@ -1799,6 +1753,9 @@ export namespace ChatCreateCompletionParams {
     content: string | Array<ChatCreateCompletionParams.PreviousMessageDeveloperMessageContentUnionMember1>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface PreviousMessageDeveloperMessageContentUnionMember1 {
     type?: 'text';
 
@@ -1816,6 +1773,9 @@ export namespace ChatCreateCompletionParams {
     content: string | Array<ChatCreateCompletionParams.PreviousMessageUserMessageContentUnionMember1>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface PreviousMessageUserMessageContentUnionMember1 {
     type?: 'text';
 
@@ -1842,6 +1802,9 @@ export namespace ChatCreateCompletionParams {
     annotations?: Array<ChatCreateCompletionParams.PreviousMessageAssistantMessageInputAnnotation>;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface PreviousMessageAssistantMessageInputContentUnionMember1 {
     type?: 'text';
 
@@ -1921,6 +1884,9 @@ export namespace ChatCreateCompletionParams {
     tool_call_id: string;
   }
 
+  /**
+   * One text part of a message's content.
+   */
   export interface PreviousMessageToolMessageContentUnionMember1 {
     type?: 'text';
 
@@ -1935,7 +1901,10 @@ export namespace ChatCreateCompletionParams {
     | ChatCreateCompletionParams.PreviousMessageToolMessage;
 
   /**
-   * Opt-in context editing for one completion (Mixedbread extension).
+   * Opt-in context editing (Mixedbread extension). Declaring the prune_context edit
+   * gives the model a tool to clear stale tool results as the conversation
+   * approaches the context window; accepted with any tool set, a no-op when nothing
+   * prunable accumulates
    */
   export interface ContextManagement {
     /**

@@ -53,46 +53,28 @@ export class StoresBase extends APIResource {
   fileBatches: FileBatchesAPI.FileBatches = new FileBatchesAPI.FileBatches(this._client);
 
   /**
-   * Create a new vector store.
-   *
-   * Args: vector_store_create: VectorStoreCreate object containing the name,
-   * description, and metadata.
-   *
-   * Returns: VectorStore: The response containing the created vector store details.
+   * Create a store
    */
   create(body: StoreCreateParams, options?: RequestOptions): APIPromise<Store> {
     return this._client.post('/v1/stores', { body, ...options });
   }
 
   /**
-   * Get a store by ID or name.
-   *
-   * Args: store_identifier: The ID or name of the store to retrieve.
-   *
-   * Returns: Store: The response containing the store details.
+   * Get a store
    */
   retrieve(storeIdentifier: string, options?: RequestOptions): APIPromise<Store> {
     return this._client.get(path`/v1/stores/${storeIdentifier}`, options);
   }
 
   /**
-   * Update a store by ID or name.
-   *
-   * Args: store_identifier: The ID or name of the store to update. store_update:
-   * StoreCreate object containing the name, description, and metadata.
-   *
-   * Returns: Store: The response containing the updated store details.
+   * Update a store
    */
   update(storeIdentifier: string, body: StoreUpdateParams, options?: RequestOptions): APIPromise<Store> {
     return this._client.put(path`/v1/stores/${storeIdentifier}`, { body, ...options });
   }
 
   /**
-   * List all stores with optional search and tag filter.
-   *
-   * Args: options: The pagination options, search query and tag filter.
-   *
-   * Returns: StoreListResponse: The list of stores.
+   * List stores
    */
   list(
     query: StoreListParams | null | undefined = {},
@@ -102,65 +84,28 @@ export class StoresBase extends APIResource {
   }
 
   /**
-   * Delete a store by ID or name.
-   *
-   * Args: store_identifier: The ID or name of the store to delete.
-   *
-   * Returns: Store: The response containing the deleted store details.
+   * Delete a store
    */
   delete(storeIdentifier: string, options?: RequestOptions): APIPromise<StoreDeleteResponse> {
     return this._client.delete(path`/v1/stores/${storeIdentifier}`, options);
   }
 
   /**
-   * Copy a store into a new store with the given name.
-   *
-   * The copy keeps every file, its metadata and its indexed chunks, without
-   * re-parsing or re-embedding anything. It runs in the background: both stores
-   * report the progress in `copy_state`, and the new store's `status` is
-   * `in_progress` until the copy completes. Neither store accepts file changes while
-   * the copy runs, and the source must have no files still being processed.
-   *
-   * Args: store_identifier: The ID or name of the store to copy. params: The name of
-   * the copy and optional description and metadata overrides.
-   *
-   * Returns: Store: The new store.
+   * Copy a store
    */
   copy(storeIdentifier: string, body: StoreCopyParams, options?: RequestOptions): APIPromise<Store> {
     return this._client.post(path`/v1/stores/${storeIdentifier}/copy`, { body, ...options });
   }
 
   /**
-   * Answer typed questions about a state, grounded in the stores' contents.
+   * Decide typed questions from store evidence
    */
   decide(body: StoreDecideParams, options?: RequestOptions): APIPromise<StoreDecideResponse> {
     return this._client.post('/v1/stores/decide', { body, ...options });
   }
 
   /**
-   * Match store chunks against a regular expression.
-   *
-   * Unlike `/stores/search`, this runs your regex against the literal text of each
-   * chunk. Use it to find chunks containing a specific token, identifier, error
-   * code, or literal phrase.
-   *
-   * grep matches across all requested stores and returns at most `top_k` chunks in
-   * total. Matches are unranked and interleaved across stores in the order
-   * requested, preserving each store's result order. Pagination is not supported;
-   * raise `top_k` to retrieve more matches.
-   *
-   * Args: grep_params: Grep configuration including:
-   *
-   * - pattern: RE2 regular expression matched against chunk text - targets: chunk
-   * content groups to match (`text`, `generated`) - case_sensitive: whether the
-   * pattern is case-sensitive - store_identifiers: IDs or names of the stores to
-   * grep - file_ids: optional list of file IDs to filter chunks by - filters:
-   * optional metadata filter conditions - top_k: number of matches to return
-   *
-   * Returns: StoreGrepResponse containing the list of matching chunks.
-   *
-   * Raises: HTTPException (400): If grep parameters are invalid HTTPException (404):
-   * If the store is not found
+   * Match store chunks against a regular expression
    */
   grep(params: StoreGrepParams, options?: RequestOptions): APIPromise<StoreGrepResponse> {
     const { 'X-Mxbai-Tool-Ticket': xMxbaiToolTicket, ...body } = params;
@@ -172,32 +117,7 @@ export class StoresBase extends APIResource {
   }
 
   /**
-   * List store chunks purely by metadata filters — no embeddings, no semantic
-   * similarity, no reranking.
-   *
-   * Unlike `/stores/search`, this endpoint does not require a query and never runs a
-   * vector lookup. It returns chunks whose file and chunk metadata satisfy
-   * `filters`, optionally ordered by a numeric metadata field via `sort_by`. Useful
-   * for ranked retrieval over numeric attributes (e.g. price, BPM) and for
-   * reproducing the agentic `filter_chunks` tool externally.
-   *
-   * list-chunks filters across all requested stores and returns at most `top_k`
-   * chunks in total. With `sort_by`, results are ordered globally by that field.
-   * Otherwise results are interleaved across stores in the order requested,
-   * preserving each store's result order. Pagination is not supported; raise `top_k`
-   * to retrieve more chunks.
-   *
-   * Args: filter_params: Filter configuration including:
-   *
-   * - store_identifiers: IDs or names of the stores to filter against - filters:
-   * optional metadata filter conditions - file_ids: optional list of file IDs to
-   * filter chunks by - sort_by: optional metadata field path, or `(field,
-   * ascending)` tuple, for numeric ordering - top_k: number of chunks to return
-   *
-   * Returns: StoreListChunksResponse containing the list of matching chunks.
-   *
-   * Raises: HTTPException (400): If filter parameters are invalid HTTPException
-   * (404): If the store is not found
+   * List store chunks by metadata filter and numeric ranking
    */
   listChunks(body: StoreListChunksParams, options?: RequestOptions): APIPromise<StoreListChunksResponse> {
     return this._client.post('/v1/stores/list-chunks', { body, ...options });
@@ -224,32 +144,7 @@ export class StoresBase extends APIResource {
   }
 
   /**
-   * Perform semantic search across store chunks.
-   *
-   * This endpoint searches through store chunks using semantic similarity matching.
-   * It supports complex search queries with filters and returns relevance-scored
-   * results. Agentic searches can set `stream=true` to receive live trace events as
-   * server-sent events while the search runs, followed by the final search response.
-   *
-   * For the special 'mixedbread/web' store, this endpoint performs web search using
-   * a mixture of different providers instead of semantic search. Web search results
-   * are always reranked for consistent scoring.
-   *
-   * Args: search_params: Search configuration including:
-   *
-   * - query text or embeddings - store_identifiers: List of store identifiers to
-   * search - file_ids: Optional list of file IDs to filter chunks by (or tuple of
-   * list and condition operator) - metadata filters - pagination parameters -
-   * sorting preferences _state: API state dependency _ctx: Service context
-   * dependency
-   *
-   * Returns: StoreSearchResponse containing:
-   *
-   * - List of matched chunks with relevance scores - Pagination details including
-   * total result count
-   *
-   * Raises: HTTPException (400): If search parameters are invalid HTTPException
-   * (404): If no vector stores are found to search
+   * Perform semantic search across store chunks
    */
   search(params: StoreSearchParams, options?: RequestOptions): APIPromise<StoreSearchResponse> {
     const { 'X-Mxbai-Tool-Ticket': xMxbaiToolTicket, ...body } = params;
@@ -343,7 +238,7 @@ export interface ScoredVideoURLInputChunk {
   summary?: string | null;
 
   /**
-   * Model for video URL validation.
+   * Video URL
    */
   video_url?: VideoURL | null;
 }
@@ -455,7 +350,7 @@ export interface ScoredAudioURLInputChunk {
   summary?: string | null;
 
   /**
-   * Model for audio URL validation.
+   * Audio URL
    */
   audio_url?: AudioURL | null;
 
@@ -557,7 +452,7 @@ export interface ScoredImageURLInputChunk {
   summary?: string | null;
 
   /**
-   * Model for image URL validation.
+   * Image URL
    */
   image_url?: ImageURLOutput | null;
 }
@@ -674,7 +569,7 @@ export namespace ScoredTextInputChunk {
 }
 
 /**
- * Model representing a store with its metadata and timestamps.
+ * Model representing a store with its base configuration.
  */
 export interface Store {
   /**
@@ -695,10 +590,10 @@ export interface Store {
   /**
    * Whether the store can be accessed by anyone with valid login credentials
    */
-  is_public?: boolean;
+  is_public: boolean;
 
   /**
-   * License for public stores
+   * The license under which the store's content may be used
    */
   license?: string | null;
 
@@ -708,12 +603,12 @@ export interface Store {
   metadata?: unknown;
 
   /**
-   * Tags for organizing stores
+   * Tags that organize the store and scope access to it
    */
-  tags?: Array<string>;
+  tags: Array<string>;
 
   /**
-   * Configuration for a store.
+   * Configuration settings for the store
    */
   config?: StoreConfig | null;
 
@@ -725,17 +620,17 @@ export interface Store {
   /**
    * Counts of files in different states
    */
-  file_counts?: FileCounts;
+  file_counts: FileCounts;
 
   /**
-   * Represents an expiration policy for a store.
+   * Optional expiration policy
    */
   expires_after?: ExpiresAfter | null;
 
   /**
    * Processing status of the store
    */
-  status?: 'expired' | 'in_progress' | 'completed' | 'failed';
+  status: 'expired' | 'in_progress' | 'completed' | 'failed';
 
   /**
    * Timestamp when the store was created
@@ -755,12 +650,12 @@ export interface Store {
   /**
    * Total storage usage in bytes
    */
-  usage_bytes?: number;
+  usage_bytes: number;
 
   /**
    * Total storage usage in tokens
    */
-  usage_tokens?: number;
+  usage_tokens: number;
 
   /**
    * Optional expiration timestamp for the store
@@ -768,45 +663,43 @@ export interface Store {
   expires_at?: string | null;
 
   /**
-   * Progress of a store copy, present on both the source and the target while it
-   * runs.
+   * Set while the store is being copied from or into, and when a copy into it failed
    */
   copy_state?: Store.CopyState | null;
 
   /**
    * Type of the object
    */
-  object?: 'store';
+  object: 'store';
 }
 
 export namespace Store {
   /**
-   * Progress of a store copy, present on both the source and the target while it
-   * runs.
+   * Set while the store is being copied from or into, and when a copy into it failed
    */
   export interface CopyState {
     /**
-     * Whether this store is copied from or into
+     * Whether this store is the source or the target of the copy
      */
     role: 'source' | 'target';
 
     /**
-     * Progress of the copy
+     * Status of the copy
      */
     status: 'in_progress' | 'failed';
 
     /**
-     * The other store of the copy
+     * ID of the other store of the copy
      */
     peer_store_id: string;
 
     /**
-     * When the copy was requested
+     * When the copy started
      */
     started_at: string;
 
     /**
-     * Why the copy failed, when it did
+     * Why the copy failed
      */
     error?: string | null;
   }
@@ -845,18 +738,15 @@ export interface StoreChunkSearchOptions {
   return_metadata?: boolean;
 
   /**
-   * Keep at most `per_value` results per value of a field.
+   * Keep at most `per_value` results per value of a field, e.g. the best chunk per
+   * file. Returns up to `top_k` results, fewer when the candidates hold fewer
+   * distinct values. Not supported with agentic search or the web store.
    */
   distinct?: SearchDistinct | null;
 
   /**
-   * Number of chunks each store contributes to the results. By default the search
-   * keeps the best `top_k` chunks across all stores, which one large store can fill
-   * on its own. When set, each store is searched on its own and its best
-   * `candidates_per_store` chunks are pooled. The search returns the best `top_k` of
-   * the pool, ordered by the reranker when `rerank` is set and by score otherwise,
-   * and fewer than `top_k` when the pool is smaller. Not supported with agentic
-   * search or the web store.
+   * Number of chunks each store contributes to the results. Not supported with
+   * agentic search or the web store.
    */
   candidates_per_store?: number | null;
 }
@@ -888,6 +778,9 @@ export interface MarkdownChunkGeneratedMetadata {
 
   file_extension?: string | null;
 
+  /**
+   * The document's frontmatter; when none was parsed, the chunk's extra keys.
+   */
   frontmatter?: { [key: string]: unknown };
 }
 
@@ -942,6 +835,9 @@ export interface EmailChunkGeneratedMetadata {
 
   bcc_emails?: Array<string>;
 
+  /**
+   * ISO 8601 in UTC, so it sorts and range-filters as a string.
+   */
   date?: string | null;
 
   attachment_names?: Array<string>;
@@ -981,28 +877,14 @@ export interface PdfChunkGeneratedMetadata {
   file_extension?: string | null;
 
   /**
-   * Per-page layout for chunks parsed in high-quality (visual) mode.
-   *
-   * ``elements`` are ordered by reading order (list position == reading order).
-   * ``width``/``height`` are the page-image dimensions the ``bbox`` coords are
-   * relative to, so consumers can normalize/render without a second fetch.
-   *
-   * Layout is part of the generated metadata payload and is returned with the chunk
-   * whenever present.
+   * Populated in high-quality mode (also covers slides/word, which parse via PDF).
    */
   layout?: PdfChunkGeneratedMetadata.Layout | null;
 }
 
 export namespace PdfChunkGeneratedMetadata {
   /**
-   * Per-page layout for chunks parsed in high-quality (visual) mode.
-   *
-   * ``elements`` are ordered by reading order (list position == reading order).
-   * ``width``/``height`` are the page-image dimensions the ``bbox`` coords are
-   * relative to, so consumers can normalize/render without a second fetch.
-   *
-   * Layout is part of the generated metadata payload and is returned with the chunk
-   * whenever present.
+   * Populated in high-quality mode (also covers slides/word, which parse via PDF).
    */
   export interface Layout {
     width?: number | null;
@@ -1016,14 +898,28 @@ export namespace PdfChunkGeneratedMetadata {
    * A single detected layout element and its location on the page image.
    */
   export interface LayoutElement {
-    bbox: Array<unknown>;
+    /**
+     * `[x1, y1, x2, y2]` in page-image pixel space.
+     */
+    bbox: Array<number>;
 
+    /**
+     * The element type, e.g. "table", "figure", "text".
+     */
     type: string;
 
     text?: string | null;
 
+    /**
+     * The layout detector's finer category (e.g. "caption", "chart"); unset on pages
+     * parsed before it existed, and then left out so the stored shape is kept.
+     */
     category?: string | null;
 
+    /**
+     * A section header's level below the title; unset on pages parsed before it
+     * existed.
+     */
     heading_level?: number | null;
   }
 }
@@ -1063,6 +959,9 @@ export interface AudioChunkGeneratedMetadata {
 
   bpm?: number | null;
 
+  /**
+   * Set when the whole file was transcribed with speaker labels; absent otherwise.
+   */
   speakers?: Array<string> | null;
 
   speaker_count?: number | null;
@@ -1078,6 +977,9 @@ export namespace AudioChunkGeneratedMetadata {
 
     text: string;
 
+    /**
+     * Seconds from the start of the file, like the chunk's own `start_time_seconds`.
+     */
     start_time_seconds?: number | null;
 
     end_time_seconds?: number | null;
@@ -1105,6 +1007,9 @@ export interface VideoChunkGeneratedMetadata {
 
   bpm?: number | null;
 
+  /**
+   * Set when the whole file was transcribed with speaker labels; absent otherwise.
+   */
   speakers?: Array<string> | null;
 
   speaker_count?: number | null;
@@ -1120,6 +1025,9 @@ export namespace VideoChunkGeneratedMetadata {
 
     text: string;
 
+    /**
+     * Seconds from the start of the file, like the chunk's own `start_time_seconds`.
+     */
     start_time_seconds?: number | null;
 
     end_time_seconds?: number | null;
@@ -1140,28 +1048,14 @@ export interface ImageChunkGeneratedMetadata {
   file_extension?: string | null;
 
   /**
-   * Per-page layout for chunks parsed in high-quality (visual) mode.
-   *
-   * ``elements`` are ordered by reading order (list position == reading order).
-   * ``width``/``height`` are the page-image dimensions the ``bbox`` coords are
-   * relative to, so consumers can normalize/render without a second fetch.
-   *
-   * Layout is part of the generated metadata payload and is returned with the chunk
-   * whenever present.
+   * Populated in high-quality mode.
    */
   layout?: ImageChunkGeneratedMetadata.Layout | null;
 }
 
 export namespace ImageChunkGeneratedMetadata {
   /**
-   * Per-page layout for chunks parsed in high-quality (visual) mode.
-   *
-   * ``elements`` are ordered by reading order (list position == reading order).
-   * ``width``/``height`` are the page-image dimensions the ``bbox`` coords are
-   * relative to, so consumers can normalize/render without a second fetch.
-   *
-   * Layout is part of the generated metadata payload and is returned with the chunk
-   * whenever present.
+   * Populated in high-quality mode.
    */
   export interface Layout {
     width?: number | null;
@@ -1175,21 +1069,32 @@ export namespace ImageChunkGeneratedMetadata {
    * A single detected layout element and its location on the page image.
    */
   export interface LayoutElement {
-    bbox: Array<unknown>;
+    /**
+     * `[x1, y1, x2, y2]` in page-image pixel space.
+     */
+    bbox: Array<number>;
 
+    /**
+     * The element type, e.g. "table", "figure", "text".
+     */
     type: string;
 
     text?: string | null;
 
+    /**
+     * The layout detector's finer category (e.g. "caption", "chart"); unset on pages
+     * parsed before it existed, and then left out so the stored shape is kept.
+     */
     category?: string | null;
 
+    /**
+     * A section header's level below the title; unset on pages parsed before it
+     * existed.
+     */
     heading_level?: number | null;
   }
 }
 
-/**
- * Model for audio URL validation.
- */
 export interface AudioURL {
   /**
    * The audio URL. Can be either a URL or a Data URI.
@@ -1212,9 +1117,6 @@ export interface ImageURLOutput {
   format?: string;
 }
 
-/**
- * Model for video URL validation.
- */
 export interface VideoURL {
   /**
    * The video URL. Can be either a URL or a Data URI.
@@ -1223,11 +1125,12 @@ export interface VideoURL {
 }
 
 /**
- * Configuration for a store.
+ * Configuration for a store. Unknown keys of the stored config (the copy marker,
+ * the removed learned-scoring-function keys) are ignored.
  */
 export interface StoreConfig {
   /**
-   * Include additional context when embedding chunks.
+   * Contextualize files with metadata
    */
   contextualization?: StoreConfig.Contextualization;
 }
@@ -1258,32 +1161,32 @@ export interface FileCounts {
   /**
    * Number of files waiting to be processed
    */
-  pending?: number;
+  pending: number;
 
   /**
    * Number of files currently being processed
    */
-  in_progress?: number;
+  in_progress: number;
 
   /**
    * Number of files whose processing was cancelled
    */
-  cancelled?: number;
+  cancelled: number;
 
   /**
    * Number of successfully processed files
    */
-  completed?: number;
+  completed: number;
 
   /**
    * Number of files that failed processing
    */
-  failed?: number;
+  failed: number;
 
   /**
    * Total number of files
    */
-  total?: number;
+  total: number;
 }
 
 /**
@@ -1385,9 +1288,12 @@ export interface StoreDeleteResponse {
   /**
    * Type of the deleted object
    */
-  object?: 'store';
+  object: 'store';
 }
 
+/**
+ * The decisions and their token usage.
+ */
 export interface StoreDecideResponse {
   /**
    * The answers, keyed by question name
@@ -1548,11 +1454,14 @@ export namespace StoreDecideResponse {
     | StoreDecideResponse.AnswersValueDecisionRefusalAnswer;
 }
 
+/**
+ * The grep response.
+ */
 export interface StoreGrepResponse {
   /**
    * The object type of the response
    */
-  object?: 'list';
+  object: 'list';
 
   /**
    * The list of chunks matching the pattern
@@ -1568,11 +1477,14 @@ export namespace StoreGrepResponse {
     | ScoredVideoURLInputChunk;
 }
 
+/**
+ * The chunk listing response.
+ */
 export interface StoreListChunksResponse {
   /**
    * The object type of the response
    */
-  object?: 'list';
+  object: 'list';
 
   /**
    * The list of chunks matching the metadata filters
@@ -1589,7 +1501,7 @@ export namespace StoreListChunksResponse {
 }
 
 /**
- * Represents metadata facets for a store.
+ * Metadata facets, keyed by field.
  */
 export interface StoreMetadataFacetsResponse {
   /**
@@ -1610,7 +1522,7 @@ export interface StoreQuestionAnsweringResponse {
   /**
    * Source documents used to generate the answer
    */
-  sources?: Array<StoreQuestionAnsweringResponse.Source>;
+  sources: Array<StoreQuestionAnsweringResponse.Source>;
 }
 
 export namespace StoreQuestionAnsweringResponse {
@@ -1621,11 +1533,14 @@ export namespace StoreQuestionAnsweringResponse {
     | ScoredVideoURLInputChunk;
 }
 
+/**
+ * The search response.
+ */
 export interface StoreSearchResponse {
   /**
    * The object type of the response
    */
-  object?: 'list';
+  object: 'list';
 
   /**
    * The list of scored store file chunks
@@ -1659,7 +1574,7 @@ export interface StoreCreateParams {
   is_public?: boolean;
 
   /**
-   * License for public stores
+   * The license under which the store's content may be used
    */
   license?: string | null;
 
@@ -1674,7 +1589,8 @@ export interface StoreCreateParams {
   metadata?: unknown;
 
   /**
-   * Tags for organizing stores. Trimmed, lowercased and deduplicated.
+   * Tags to organize the store and scope access to it. Each tag is trimmed,
+   * lowercased and deduplicated.
    */
   tags?: Array<string>;
 
@@ -1707,7 +1623,7 @@ export interface StoreUpdateParams {
   is_public?: boolean | null;
 
   /**
-   * License for public stores
+   * The license under which the store's content may be used
    */
   license?: string | null;
 
@@ -1722,7 +1638,8 @@ export interface StoreUpdateParams {
   metadata?: unknown;
 
   /**
-   * New tags for the store, replacing the current ones. Send an empty list to clear.
+   * Replaces the store's tags when set. Each tag is trimmed, lowercased and
+   * deduplicated.
    */
   tags?: Array<string> | null;
 }
@@ -1741,23 +1658,23 @@ export interface StoreListParams extends CursorParams {
 
 export interface StoreCopyParams {
   /**
-   * Name for the copy. Can only contain lowercase letters, numbers, periods (.), and
-   * hyphens (-).
+   * Name of the new store. Can only contain lowercase letters, numbers, periods (.),
+   * and hyphens (-).
    */
   name: string;
 
   /**
-   * Description of the copy; defaults to the source store's description
+   * Description of the new store; the source's when omitted
    */
   description?: string | null;
 
   /**
-   * Metadata for the copy; defaults to the source store's metadata
+   * Metadata of the new store; the source's when omitted
    */
   metadata?: unknown;
 
   /**
-   * Tags for the copy; defaults to the source store's tags
+   * Tags of the new store; the source's when omitted
    */
   tags?: Array<string> | null;
 }
@@ -1784,15 +1701,12 @@ export interface StoreDecideParams {
   top_k?: number;
 
   /**
-   * Options for each question's search; rerank defaults to true and agentic is not
-   * supported. Probabilities are comparable only between calls that use the same
-   * options
+   * Search configuration options; reranking is on unless disabled
    */
   search_options?: StoreChunkSearchOptions;
 
   /**
-   * Optional context shared by all questions, such as the subject they are about; it
-   * also steers the search
+   * Context shared by all questions: a text, an object or a list of texts.
    */
   state?: string | { [key: string]: unknown } | Array<string> | null;
 
@@ -1892,19 +1806,18 @@ export interface StoreGrepParams {
   top_k?: number;
 
   /**
-   * Body param: Regular expression (RE2 syntax) matched against chunk text
+   * Body param: RE2 regular expression matched against chunk content.
    */
   pattern: string;
 
   /**
-   * Body param: Chunk content groups to match against. `text` matches the original
-   * text of text chunks; `generated` matches ingestion-derived fields
-   * (transcription, OCR text, summaries).
+   * Body param: Chunk content groups to match against: `text` (original text) and/or
+   * `generated` (OCR, transcription and summary).
    */
   targets?: Array<'text' | 'generated'>;
 
   /**
-   * Body param: Whether the regular expression is case-sensitive
+   * Body param: Whether the pattern is case-sensitive
    */
   case_sensitive?: boolean;
 
@@ -2053,9 +1966,7 @@ export interface StoreQuestionAnsweringParams {
   query?: string;
 
   /**
-   * Maximum number of results to return. When omitted or null, agentic search
-   * returns all chunks selected by the agent without a final-result cap; non-agentic
-   * search returns up to 10. Required when strict_top_k is true.
+   * Maximum number of results to return.
    */
   top_k?: number | null;
 
@@ -2065,9 +1976,7 @@ export interface StoreQuestionAnsweringParams {
   search_options?: StoreChunkSearchOptions;
 
   /**
-   * Internal: when set, the response is a server-sent event stream of the retrieved
-   * chunks, live trace events, and finally the answer. Used by the Mixedbread
-   * playground; not part of the documented public API.
+   * Whether to stream the answer
    */
   stream?: boolean;
 
@@ -2149,10 +2058,7 @@ export interface StoreSearchParams {
   search_options?: StoreChunkSearchOptions;
 
   /**
-   * Body param: When true, return the search as a server-sent event stream: live
-   * agentic-search trace events when the search is agentic, and nothing before the
-   * results otherwise. A successful stream ends with a search.completed event
-   * containing the final search response, followed by [DONE].
+   * Body param: Whether to stream the agentic search results.
    */
   stream?: boolean;
 }

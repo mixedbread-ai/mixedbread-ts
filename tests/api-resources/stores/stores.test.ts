@@ -23,13 +23,13 @@ describe('resource stores', () => {
     const response = await client.stores.create({
       name: 'technical-documentation',
       description: 'Contains technical specifications and guides',
-      is_public: false,
+      is_public: true,
       license: 'license',
       expires_after: { anchor: 'last_active_at', days: 0 },
       metadata: {},
-      tags: ['production', 'docs'],
+      tags: ['string'],
       config: { contextualization: true },
-      file_ids: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
+      file_ids: ['string'],
     });
   });
 
@@ -89,14 +89,7 @@ describe('resource stores', () => {
     // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
     await expect(
       client.stores.list(
-        {
-          limit: 10,
-          after: 'eyJjcmVhdGVkX2F0IjoiMjAyNC0xMi0zMVQyMzo1OTo1OS4wMDBaIiwiaWQiOiJhYmMxMjMifQ==',
-          before: 'eyJjcmVhdGVkX2F0IjoiMjAyNC0xMi0zMVQyMzo1OTo1OS4wMDBaIiwiaWQiOiJhYmMxMjMifQ==',
-          include_total: false,
-          q: 'x',
-          tags: ['string'],
-        },
+        { limit: 1, after: 'after', before: 'before', include_total: true, q: 'x', tags: ['string'] },
         { path: '/_stainless_unknown_path' },
       ),
     ).rejects.toThrow(Mixedbread.NotFoundError);
@@ -114,7 +107,7 @@ describe('resource stores', () => {
   });
 
   test('copy: only required params', async () => {
-    const responsePromise = client.stores.copy('store_identifier', { name: 'technical-documentation-copy' });
+    const responsePromise = client.stores.copy('store_identifier', { name: 'x' });
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -126,7 +119,7 @@ describe('resource stores', () => {
 
   test('copy: required and optional params', async () => {
     const response = await client.stores.copy('store_identifier', {
-      name: 'technical-documentation-copy',
+      name: 'x',
       description: 'description',
       metadata: {},
       tags: ['string'],
@@ -150,21 +143,8 @@ describe('resource stores', () => {
   test('decide: required and optional params', async () => {
     const response = await client.stores.decide({
       store_identifiers: ['string'],
-      filters: {
-        all: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        any: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        none: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-      },
-      file_ids: ['123e4567-e89b-12d3-a456-426614174000', '123e4567-e89b-12d3-a456-426614174001'],
+      filters: { all: [{}], any: [{}], none: [{}] },
+      file_ids: [{}],
       top_k: 1,
       search_options: {
         score_threshold: 0,
@@ -173,15 +153,15 @@ describe('resource stores', () => {
         agentic: true,
         return_metadata: true,
         distinct: { field: 'file_id', per_value: 1 },
-        candidates_per_store: 3,
+        candidates_per_store: 1,
       },
-      state: { vendor: 'Acme Inc' },
+      state: 'string',
       questions: { foo: { type: 'noul', instructions: 'x' } },
     });
   });
 
   test('grep: only required params', async () => {
-    const responsePromise = client.stores.grep({ store_identifiers: ['string'], pattern: 'ERR-\\d{4}' });
+    const responsePromise = client.stores.grep({ store_identifiers: ['string'], pattern: 'x' });
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -195,23 +175,10 @@ describe('resource stores', () => {
     const response = await client.stores.grep({
       'X-Mxbai-Tool-Ticket': 'X-Mxbai-Tool-Ticket',
       store_identifiers: ['string'],
-      filters: {
-        all: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        any: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        none: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-      },
-      file_ids: ['123e4567-e89b-12d3-a456-426614174000', '123e4567-e89b-12d3-a456-426614174001'],
+      filters: { all: [{}], any: [{}], none: [{}] },
+      file_ids: [{}],
       top_k: 1,
-      pattern: 'ERR-\\d{4}',
+      pattern: 'x',
       targets: ['text'],
       case_sensitive: true,
       return_metadata: true,
@@ -232,23 +199,10 @@ describe('resource stores', () => {
   test('listChunks: required and optional params', async () => {
     const response = await client.stores.listChunks({
       store_identifiers: ['string'],
-      filters: {
-        all: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        any: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        none: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-      },
-      file_ids: ['123e4567-e89b-12d3-a456-426614174000', '123e4567-e89b-12d3-a456-426614174001'],
+      filters: { all: [{}], any: [{}], none: [{}] },
+      file_ids: [{}],
       top_k: 1,
-      sort_by: 'price',
+      sort_by: 'string',
       search_options: {
         score_threshold: 0,
         rewrite_query: true,
@@ -256,7 +210,7 @@ describe('resource stores', () => {
         agentic: true,
         return_metadata: true,
         distinct: { field: 'file_id', per_value: 1 },
-        candidates_per_store: 3,
+        candidates_per_store: 1,
       },
     });
   });
@@ -275,22 +229,9 @@ describe('resource stores', () => {
   test('metadataFacets: required and optional params', async () => {
     const response = await client.stores.metadataFacets({
       store_identifiers: ['string'],
-      filters: {
-        all: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        any: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        none: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-      },
-      file_ids: ['123e4567-e89b-12d3-a456-426614174000', '123e4567-e89b-12d3-a456-426614174001'],
-      query: 'how to configure SSL',
+      filters: { all: [{}], any: [{}], none: [{}] },
+      file_ids: [{}],
+      query: 'x',
       top_k: 1,
       search_options: {
         score_threshold: 0,
@@ -299,9 +240,9 @@ describe('resource stores', () => {
         agentic: true,
         return_metadata: true,
         distinct: { field: 'file_id', per_value: 1 },
-        candidates_per_store: 3,
+        candidates_per_store: 1,
       },
-      facets: ['author', 'year', 'author.name'],
+      facets: ['string'],
       max_fields: 1,
       max_values_per_field: 1,
       max_files: 1,
@@ -322,21 +263,8 @@ describe('resource stores', () => {
   test('questionAnswering: required and optional params', async () => {
     const response = await client.stores.questionAnswering({
       store_identifiers: ['string'],
-      filters: {
-        all: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        any: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        none: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-      },
-      file_ids: ['123e4567-e89b-12d3-a456-426614174000', '123e4567-e89b-12d3-a456-426614174001'],
+      filters: { all: [{}], any: [{}], none: [{}] },
+      file_ids: [{}],
       query: 'x',
       top_k: 1,
       search_options: {
@@ -346,7 +274,7 @@ describe('resource stores', () => {
         agentic: true,
         return_metadata: true,
         distinct: { field: 'file_id', per_value: 1 },
-        candidates_per_store: 3,
+        candidates_per_store: 1,
       },
       stream: true,
       instructions: 'x',
@@ -355,10 +283,7 @@ describe('resource stores', () => {
   });
 
   test('search: only required params', async () => {
-    const responsePromise = client.stores.search({
-      store_identifiers: ['string'],
-      query: 'how to configure SSL',
-    });
+    const responsePromise = client.stores.search({ store_identifiers: ['string'], query: 'string' });
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -372,22 +297,9 @@ describe('resource stores', () => {
     const response = await client.stores.search({
       'X-Mxbai-Tool-Ticket': 'X-Mxbai-Tool-Ticket',
       store_identifiers: ['string'],
-      filters: {
-        all: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        any: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-        none: [
-          { key: 'price', operator: 'gt', value: '100' },
-          { key: 'color', operator: 'eq', value: 'red' },
-        ],
-      },
-      file_ids: ['123e4567-e89b-12d3-a456-426614174000', '123e4567-e89b-12d3-a456-426614174001'],
-      query: 'how to configure SSL',
+      filters: { all: [{}], any: [{}], none: [{}] },
+      file_ids: [{}],
+      query: 'string',
       top_k: 1,
       search_options: {
         score_threshold: 0,
@@ -396,7 +308,7 @@ describe('resource stores', () => {
         agentic: true,
         return_metadata: true,
         distinct: { field: 'file_id', per_value: 1 },
-        candidates_per_store: 3,
+        candidates_per_store: 1,
       },
       stream: true,
     });

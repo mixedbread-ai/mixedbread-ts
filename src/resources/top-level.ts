@@ -3,6 +3,9 @@
 import * as EmbeddingsAPI from './embeddings';
 import * as Shared from './shared';
 
+/**
+ * One embedding in one encoding format.
+ */
 export interface Embedding {
   /**
    * The encoded embedding.
@@ -17,9 +20,12 @@ export interface Embedding {
   /**
    * The object type of the embedding.
    */
-  object?: 'embedding';
+  object: 'embedding';
 }
 
+/**
+ * The embeddings of a request.
+ */
 export interface EmbeddingCreateResponse {
   /**
    * The usage of the model
@@ -39,7 +45,7 @@ export interface EmbeddingCreateResponse {
   /**
    * The object type of the response
    */
-  object?: 'list';
+  object: 'list';
 
   /**
    * Whether the embeddings are normalized.
@@ -57,6 +63,9 @@ export interface EmbeddingCreateResponse {
   dimensions: number | null;
 }
 
+/**
+ * One embedding in several encoding formats.
+ */
 export interface MultiEncodingEmbedding {
   /**
    * The encoded embedding data by encoding format.Returned, if more than one
@@ -72,7 +81,7 @@ export interface MultiEncodingEmbedding {
   /**
    * The object type of the embedding.
    */
-  object?: 'embedding_dict';
+  object: 'embedding_dict';
 }
 
 export namespace MultiEncodingEmbedding {
@@ -104,6 +113,9 @@ export interface InfoResponse {
   version: string;
 }
 
+/**
+ * The reranked documents of a request.
+ */
 export interface RerankResponse {
   /**
    * The usage of the model
@@ -123,7 +135,7 @@ export interface RerankResponse {
   /**
    * The object type of the response
    */
-  object?: 'list';
+  object: 'list';
 
   /**
    * The number of documents to return.
@@ -159,7 +171,7 @@ export namespace RerankResponse {
     /**
      * The object type.
      */
-    object?: 'rank_result';
+    object: 'rank_result';
   }
 }
 

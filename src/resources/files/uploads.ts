@@ -172,6 +172,9 @@ export namespace UploadListResponse {
   }
 }
 
+/**
+ * A deleted file (or an aborted upload).
+ */
 export interface UploadAbortResponse {
   /**
    * The ID of the deleted file
@@ -186,7 +189,7 @@ export interface UploadAbortResponse {
   /**
    * The type of the deleted object
    */
-  object?: 'file';
+  object: 'file';
 }
 
 export interface UploadCreateParams {

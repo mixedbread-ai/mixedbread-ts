@@ -189,13 +189,31 @@ export interface APIKeyCreated {
   value: string;
 }
 
+/**
+ * One entry of a scope: a method, optionally narrowed to a resource type, one
+ * resource, or (for stores) every store carrying a tag. A store entry with neither
+ * `resource_id` nor `tag` is org-wide.
+ */
 export interface Scope {
+  /**
+   * What a scope entry allows.
+   */
   method: 'read' | 'write' | 'delete' | 'list' | 'create' | 'search';
 
+  /**
+   * What kind of resource a scope entry covers.
+   */
   resource_type?: 'store' | 'completions' | null;
 
+  /**
+   * A store id or name.
+   */
   resource_id?: string | null;
 
+  /**
+   * A store scope with a tag covers every store carrying that tag; exclusive with
+   * `resource_id`.
+   */
   tag?: string | null;
 }
 

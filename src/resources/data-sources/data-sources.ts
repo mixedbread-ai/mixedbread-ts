@@ -196,7 +196,7 @@ export interface LinearDataSource {
   metadata?: unknown;
 
   /**
-   * Base class for OAuth2 create or update parameters.
+   * The authentication parameters of the data source. Linear only supports OAuth2.
    */
   auth_params?: Oauth2Params | null;
 }
@@ -335,7 +335,7 @@ export declare namespace DataSourceCreateParams {
     metadata?: unknown;
 
     /**
-     * Base class for OAuth2 create or update parameters.
+     * The authentication parameters of the data source. Linear only supports OAuth2.
      */
     auth_params?: Oauth2Params | null;
   }
@@ -394,7 +394,7 @@ export declare namespace DataSourceUpdateParams {
     metadata?: unknown;
 
     /**
-     * Base class for OAuth2 create or update parameters.
+     * The authentication parameters of the data source. Linear only supports OAuth2.
      */
     auth_params?: Oauth2Params | null;
   }

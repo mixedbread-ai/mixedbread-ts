@@ -139,7 +139,7 @@ export interface ParsingJob {
   error?: { [key: string]: unknown } | null;
 
   /**
-   * The public result of a parsing job.
+   * The result of the job
    */
   result?: DocumentParserResult | null;
 
@@ -196,7 +196,7 @@ export interface DocumentParserResult {
   /**
    * List of (width, height) tuples for each page
    */
-  page_sizes?: Array<Array<unknown>>;
+  page_sizes?: Array<Array<number>>;
 }
 
 /**
@@ -236,7 +236,7 @@ export interface ChunkElement {
   /**
    * The bounding box coordinates [x1, y1, x2, y2]
    */
-  bbox: Array<unknown>;
+  bbox: Array<number>;
 
   /**
    * The page number where the element was found
@@ -259,7 +259,8 @@ export interface ChunkElement {
   image?: string | null;
 
   /**
-   * Layout categories of extracted elements, finer than their type.
+   * Finer layout category of the region (e.g. caption, chart, formula); null for
+   * results parsed before categories existed
    */
   category?:
     | 'header'
