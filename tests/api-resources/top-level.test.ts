@@ -57,7 +57,7 @@ describe('top level methods', () => {
 
   test('rerank: required and optional params', async () => {
     const response = await client.rerank({
-      model: 'mixedbread-ai/mxbai-rerank-v3.1-listwise',
+      model: 'mixedbread-ai/mxbai-rerank-v4',
       query: 'What are the key features of the Mixedbread embedding model?',
       input: ['string'],
       rank_fields: ['string'],
