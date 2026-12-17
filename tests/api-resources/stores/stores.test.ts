@@ -89,7 +89,15 @@ describe('resource stores', () => {
     // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
     await expect(
       client.stores.list(
-        { limit: 1, after: 'after', before: 'before', include_total: true, q: 'x', tags: ['string'] },
+        {
+          limit: 1,
+          after: 'after',
+          before: 'before',
+          include_total: true,
+          q: 'x',
+          tags: ['string'],
+          managed: true,
+        },
         { path: '/_stainless_unknown_path' },
       ),
     ).rejects.toThrow(Mixedbread.NotFoundError);

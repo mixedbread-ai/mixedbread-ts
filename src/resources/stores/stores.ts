@@ -1654,6 +1654,12 @@ export interface StoreListParams extends CursorParams {
    * Only return stores that carry every one of these tags
    */
   tags?: Array<string> | null;
+
+  /**
+   * `true` returns only stores an integration manages, `false` only the others:
+   * stores you create and stores several integration connections feed
+   */
+  managed?: boolean | null;
 }
 
 export interface StoreCopyParams {
