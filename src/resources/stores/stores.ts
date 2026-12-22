@@ -1133,6 +1133,13 @@ export interface StoreConfig {
    * Contextualize files with metadata
    */
   contextualization?: StoreConfig.Contextualization;
+
+  /**
+   * Whether Mixedbread may move the store to a newer embedding model when it
+   * upgrades stores. Turn it off to keep the store's model; a store whose model is
+   * retired is moved anyway.
+   */
+  auto_update_model?: boolean;
 }
 
 export namespace StoreConfig {
@@ -1642,6 +1649,25 @@ export interface StoreUpdateParams {
    * deduplicated.
    */
   tags?: Array<string> | null;
+
+  /**
+   * Changes the store's configuration; settings left out keep their value.
+   */
+  config?: StoreUpdateParams.Config | null;
+}
+
+export namespace StoreUpdateParams {
+  /**
+   * Changes the store's configuration; settings left out keep their value.
+   */
+  export interface Config {
+    /**
+     * Whether Mixedbread may move the store to a newer embedding model when it
+     * upgrades stores. Turn it off to keep the store's model; a store whose model is
+     * retired is moved anyway.
+     */
+    auto_update_model?: boolean | null;
+  }
 }
 
 export interface StoreListParams extends CursorParams {

@@ -28,7 +28,7 @@ describe('resource stores', () => {
       expires_after: { anchor: 'last_active_at', days: 0 },
       metadata: {},
       tags: ['string'],
-      config: { contextualization: true },
+      config: { contextualization: true, auto_update_model: true },
       file_ids: ['string'],
     });
   });
@@ -68,6 +68,7 @@ describe('resource stores', () => {
           expires_after: { anchor: 'last_active_at', days: 0 },
           metadata: {},
           tags: ['string'],
+          config: { auto_update_model: true },
         },
         { path: '/_stainless_unknown_path' },
       ),
